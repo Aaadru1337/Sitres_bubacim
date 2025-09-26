@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ŞİTREŞ BUBACIM ŞİTREŞ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #FF6B35, #FF8E53);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .game-area {
+            padding: 20px;
+        }
+
+        .health-bar {
+            background: #f0f0f0;
+            border-radius: 15px;
+            height: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 2px solid #ddd;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            border-radius: 13px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .character-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .character {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(45deg, #64b3f4, #c2e59c);
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            border: 4px solid #4a90e2;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .deformity {
+            position: absolute;
+            font-size: 20px;
+        }
+
+        .deformity.eyes {
+            top: 30px;
+        }
+
+        .deformity.teeth {
+            bottom: 30px;
+        }
+
+        .dialogue {
+            background: #FFF9C4;
+            border: 3px solid #FFD54F;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attack-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .attack-btn {
+            background: linear-gradient(45deg, #FF6B35, #FF8E53);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+        }
+
+        .attack-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .attack-btn:active {
+            transform: translateY(0);
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px auto;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .animation {
+            animation: attackAnimation 0.5s ease;
+        }
+
+        @keyframes attackAnimation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .damage-text {
+            position: absolute;
+            color: red;
+            font-weight: bold;
+            font-size: 24px;
+            animation: floatUp 1s ease-out;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            .attack-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .attack-btn {
+                width: 200px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ŞİTREŞ BUBACIM ŞİTREŞ</h1>
+        </div>
+        
+        <div class="game-area">
+            <div class="health-bar">
+                <div class="health-fill" id="healthFill" style="width: 100%;">Sağlık: 100%</div>
+            </div>
+            
+            <div class="character-container">
+                <div class="character" id="character">
+                    <span id="characterFace">😊</span>
+                    <div class="deformity eyes" id="eyesDeformity" style="display: none;">👁</div>
+                    <div class="deformity teeth" id="teethDeformity" style="display: none;">🦷❌</div>
+                </div>
+                
+                <div class="dialogue" id="dialogue">
+                    Bubacım sen sakin ol!
+                </div>
+            </div>
+            
+            <div class="attack-buttons">
+                <button class="attack-btn" onclick="attack('punch')">
+                    <span>👊</span> YUMRUK
+                </button>
+                <button class="attack-btn" onclick="attack('kick')">
+                    <span>🦵</span> TEKME
+                </button>
+                <button class="attack-btn" onclick="attack('slap')">
+                    <span>✋</span> TOKAT
+                </button>
+                <button class="attack-btn" onclick="attack('spit')">
+                    <span>💦</span> TÜKÜR
+                </button>
+            </div>
+            
+            <button class="reset-btn" onclick="resetCharacter()">
+                <span>🔄</span> KARAKTERİ İYİLEŞTİR
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Oyun durumu
+        const gameState = {
+            health: 100,
+            mood: 'happy',
+            deformities: {
+                teeth: 0,
+                eyes: 0,
+                face: 0
+            },
+            currentAnimation: 'idle'
+        };
+
+        // Saldırı tanımları
+        const attacks = {
+            punch: { damage: 15, sound: '👊', text: 'Yumruk sesi!' },
+            kick: { damage: 20, sound: '🦵', text: 'Tekme sesi!' },
+            slap: { damage: 25, sound: '✋', text: 'Tokat sesi!' },
+            spit: { damage: 5, sound: '💦', text: 'Tükürme sesi!' }
+        };
+
+        // Diyaloglar
+        const dialogues = {
+            happy: [
+                "Bubacım sen sakin ol!",
+                "Derin nefes al hadi...",
+                "Bu da geçer ya hu!"
+            ],
+            angry: [
+                "Şitreşme len!",
+                "Ağzına tükürcem bak!",
+                "Gıcık etme beni!"
+            ],
+            broken: [
+                "Ağfıııı dişşşlerim!",
+                "Bubacım gözüm gözüm!",
+                "Şitreeeşşş dişşşşiz kaldııım!"
+            ]
+        };
+
+        // Rastgele diyalog seç
+        function getRandomDialogue(mood, teethCount) {
+            const moodDialogues = dialogues[mood] || dialogues.happy;
+            let dialogue = moodDialogues[Math.floor(Math.random() * moodDialogues.length)];
+            
+            // Dişsiz konuşma efekti
+            if (teethCount >= 1) {
+                dialogue = dialogue.replace(/s/gi, 'ş').replace(/c/gi, 'ç');
+                if (teethCount >= 2) {
+                    dialogue = dialogue.replace(/t/gi, 'f').replace(/d/gi, 'f');
+                }
+            }
+            
+            return dialogue;
+        }
+
+        // Yüz ifadesi belirle
+        function getFaceEmoji(mood) {
+            switch (mood) {
+                case 'happy': return '😊';
+                case 'angry': return '😠';
+                case 'broken': return '😵';
+                default: return '😊';
+            }
+        }
+
+        // Sağlık rengi belirle
+        function getHealthColor(health) {
+            if (health > 50) return 'linear-gradient(45deg, #4CAF50, #8BC34A)';
+            else if (health > 25) return 'linear-gradient(45deg, #FF9800, #FFC107)';
+            else return 'linear-gradient(45deg, #F44336, #EF5350)';
+        }
+
+        // Saldırı işlemi
+        function attack(type) {
+            const attackInfo = attacks[type];
+            
+            // Animasyon efekti
+            const character = document.getElementById('character');
+            character.classList.add('animation');
+            setTimeout(() => character.classList.remove('animation'), 500);
+            
+            // Hasar uygula
+            gameState.health = Math.max(0, gameState.health - attackInfo.damage);
+            
+            // Deformasyon ekle
+            if (type === 'punch') {
+                gameState.deformities.eyes = Math.min(2, gameState.deformities.eyes + 1);
+            } else if (type === 'kick') {
+                gameState.deformities.face = Math.min(2, gameState.deformities.face + 1);
+            } else if (type === 'slap' && Math.random() > 0.5) {
+                gameState.deformities.teeth = Math.min(2, gameState.deformities.teeth + 1);
+            }
+            
+            // Ruh halini güncelle
+            if (gameState.health < 30) {
+                gameState.mood = 'broken';
+            } else if (gameState.health < 60) {
+                gameState.mood = 'angry';
+            } else {
+                gameState.mood = 'happy';
+            }
+            
+            // Görseli güncelle
+            updateDisplay();
+            
+            // Hasar gösterimi
+            showDamage(attackInfo.damage);
+            
+            // Ses efekti (tarayıcı sesi)
+            playSound(attackInfo.sound);
+        }
+
+        // Hasar gösterimi
+        function showDamage(damage) {
+            const character = document.getElementById('character');
+            const damageText = document.createElement('div');
+            damageText.className = 'damage-text';
+            damageText.textContent = `-${damage}`;
+            damageText.style.left = '50%';
+            damageText.style.transform = 'translateX(-50%)';
+            character.appendChild(damageText);
+            
+            setTimeout(() => {
+                damageText.remove();
+            }, 1000);
+        }
+
+        // Ses efekti (emoji ile simüle edilmiş)
+        function playSound(soundEmoji) {
+            // Basit bir bildirim göster
+            const dialogue = document.getElementById('dialogue');
+            const originalText = dialogue.textContent;
+            dialogue.textContent = soundEmoji + ' ' + attacks[Object.keys(attacks).find(key => attacks[key].sound === soundEmoji)]?.text;
+            
+            setTimeout(() => {
+                dialogue.textContent = getRandomDialogue(gameState.mood, gameState.deformities.teeth);
+            }, 800);
+        }
+
+        // Görseli güncelle
+        function updateDisplay() {
+            // Sağlık çubuğu
+            const healthFill = document.getElementById('healthFill');
+            healthFill.style.width = gameState.health + '%';
+            healthFill.style.background = getHealthColor(gameState.health);
+            healthFill.textContent = `Sağlık: ${gameState.health}%`;
+            
+            // Yüz ifadesi
+            document.getElementById('characterFace').textContent = getFaceEmoji(gameState.mood);
+            
+            // Deformasyonlar
+            const eyesDeformity = document.getElementById('eyesDeformity');
+            const teethDeformity = document.getElementById('teethDeformity');
+            
+            eyesDeformity.style.display = gameState.deformities.eyes > 0 ? 'block' : 'none';
+            teethDeformity.style.display = gameState.deformities.teeth > 0 ? 'block' : 'none';
+            
+            if (gameState.deformities.eyes >= 2) {
+                eyesDeformity.style.color = 'purple';
+            }
+            
+            if (gameState.deformities.teeth >= 2) {
+                teethDeformity.textContent = '🦷🚫';
+            }
+            
+            // Diyalog
+            document.getElementById('dialogue').textContent = 
+                getRandomDialogue(gameState.mood, gameState.deformities.teeth);
+        }
+
+        // Karakteri sıfırla
+        function resetCharacter() {
+            gameState.health = 100;
+            gameState.mood = 'happy';
+            gameState.deformities = { teeth: 0, eyes: 0, face: 0 };
+            
+            updateDisplay();
+            
+            // İyileşme efekti
+            const character = document.getElementById('character');
+            character.style.background = 'linear-gradient(45deg, #4CAF50, #8BC34A)';
+            setTimeout(() => {
+                character.style.background = 'linear-gradient(45deg, #64b3f4, #c2e59c)';
+            }, 1000);
+        }
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDisplay();
+            
+            // Klavye kontrolleri
+            document.addEventListener('keydown', function(e) {
+                switch(e.key) {
+                    case '1': attack('punch'); break;
+                    case '2': attack('kick'); break;
+                    case '3': attack('slap'); break;
+                    case '4': attack('spit'); break;
+                    case 'r': resetCharacter(); break;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
